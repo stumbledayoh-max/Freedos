@@ -1,0 +1,61 @@
+name: 🌐 Tunnel grátis (Cloudflare)
+
+run-name: "🌐 Link público do jogo — porta ${{ inputs.port }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      port:
+        description: "Porta do servidor"
+        required: false
+        default: "8000"
+      login:
+        description: "Login HTTP Basic (opcional — deixe vazio para acesso livre)"
+        required: false
+        default: ""
+      password:
+        description: "Senha HTTP Basic (usada com o login acima)"
+        required: false
+        default: ""
+      prefetch:
+        description: "Pré-baixar os arquivos do jogo (1º acesso mais rápido)"
+        required: false
+        type: boolean
+        default: true
+
+# só um túnel por vez
+concurrency:
+  group: cloudflared-tunnel
+  cancel-in-progress: true
+
+jobs:
+  tunnel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Subir servidor + túnel Cloudflare grátis
+        env:
+          TUNNEL_PORT: ${{ inputs.port }}
+          TUNNEL_LOGIN: ${{ inputs.login }}
+          TUNNEL_PASSWORD: ${{ inputs.password }}
+          TUNNEL_PREFETCH: ${{ inputs.prefetch }}
+        run: |
+          set -e
+          ARGS=(--port "$TUNNEL_PORT")
+          if [ -n "$TUNNEL_LOGIN" ] && [ -n "$TUNNEL_PASSWORD" ]; then
+            ARGS+=(--login "$TUNNEL_LOGIN" --password "$TUNNEL_PASSWORD")
+          fi
+          if [ "$TUNNEL_PREFETCH" = "true" ]; then
+            ARGS+=(--prefetch)
+          fi
+          python tunnel.py "${ARGS[@]}"
