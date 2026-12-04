@@ -106,14 +106,15 @@ def write_summary(url):
 
 
 def publish_check_run(url):
-    """Em GitHub Actions, publica o link num check-run legível pela API na hora."""
+    """Em GitHub Actions, publica o link num check-run legível pela API na hora.
+    Retorna o id do check-run para atualizações posteriores."""
     if os.environ.get("GITHUB_ACTIONS") != "true":
-        return
+        return None
     token = os.environ.get("GITHUB_TOKEN")
     repo = os.environ.get("GITHUB_REPOSITORY")
     sha = os.environ.get("GITHUB_SHA")
     if not (token and repo and sha):
-        return
+        return None
     import json
     payload = json.dumps({
         "name": "Link do tunel (Cloudflare)",
@@ -139,10 +140,74 @@ def publish_check_run(url):
     )
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
-            resp.read()
+            data = json.loads(resp.read().decode())
         print("Check run publicado com o link ✓", flush=True)
+        return data.get("id")
     except Exception as e:
         print(f"(aviso) não foi possível publicar o check run: {e}", flush=True)
+        return None
+
+
+def update_check_run(check_id, summary_text):
+    token = os.environ.get("GITHUB_TOKEN")
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not (token and repo and check_id):
+        return
+    import json
+    payload = json.dumps({
+        "output": {"title": "Link publico (Cloudflare Tunnel)", "summary": summary_text},
+    }).encode()
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/check-runs/{check_id}",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "revcdos-tunnel",
+            "Content-Type": "application/json",
+        },
+        method="PATCH",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            resp.read()
+    except Exception:
+        pass
+
+
+def _probe(name, target):
+    try:
+        req = urllib.request.Request(target, headers={"User-Agent": "revcdos-health"})
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            body = resp.read(400).decode("utf-8", "replace")
+            return f"{name}: HTTP {resp.status} OK ({len(body)}+ bytes)"
+    except urllib.error.HTTPError as e:
+        try:
+            body = e.read(400).decode("utf-8", "replace")
+        except Exception:
+            body = ""
+        return f"{name}: HTTP {e.code} — corpo: {body[:180]!r}"
+    except Exception as e:
+        return f"{name}: ERRO {e}"
+
+
+def health_monitor(url, port, check_id):
+    """A cada 30s testa o servidor local e o site pelo túnel público e publica
+    o resultado no check-run (lível pela API) — diagnóstico em tempo real."""
+    while True:
+        time.sleep(30)
+        stamp = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()) + " UTC"
+        lines = [
+            f"**{url}**",
+            "",
+            f"Última verificação: {stamp}",
+            "",
+            _probe("Servidor local (127.0.0.1)", f"http://127.0.0.1:{port}/"),
+            _probe("Site pelo túnel público", url.rstrip("/") + "/"),
+            _probe("API de assets (local)", f"http://127.0.0.1:{port}/api/assets"),
+        ]
+        update_check_run(check_id, "\n".join(lines))
 
 
 def main():
@@ -163,7 +228,7 @@ def main():
             return 1
 
         cloudflared = ensure_cloudflared()
-        tunnel_cmd = [cloudflared, "tunnel", "--url", f"http://localhost:{port}", "--no-autoupdate"]
+        tunnel_cmd = [cloudflared, "tunnel", "--url", f"http://127.0.0.1:{port}", "--no-autoupdate"]
         print("Iniciando túnel Cloudflare (grátis, sem conta):", " ".join(tunnel_cmd))
         tunnel = subprocess.Popen(
             tunnel_cmd,
@@ -202,7 +267,9 @@ def main():
         banner = "\n" + "=" * 64 + f"\n  🌐  LINK PÚBLICO (grátis): {url}\n" + "=" * 64 + "\n"
         print(banner, flush=True)
         write_summary(url)
-        publish_check_run(url)
+        check_id = publish_check_run(url)
+        monitor = threading.Thread(target=health_monitor, args=(url, port, check_id), daemon=True)
+        monitor.start()
 
         print("Túnel ativo. Pressione Ctrl+C para encerrar.", flush=True)
         while tunnel.poll() is None and server.poll() is None:

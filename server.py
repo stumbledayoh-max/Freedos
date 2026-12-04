@@ -285,6 +285,19 @@ async def setup_unpacked(source: str) -> tuple:
 
 app = FastAPI()
 
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    """Return the real error instead of a bare 'Internal Server Error'."""
+    import traceback
+    tb = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+    print(f"ERROR handling {request.method} {request.url.path}:\n{tb}")
+    return Response(
+        f"Internal Server Error\n\n{request.method} {request.url.path}\n\n{tb}",
+        status_code=500,
+        media_type="text/plain",
+    )
+
 if args.login and args.password:
     app.add_middleware(BasicAuthMiddleware, username=args.login, password=args.password)
 
