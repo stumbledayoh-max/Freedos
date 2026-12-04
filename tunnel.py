@@ -105,6 +105,46 @@ def write_summary(url):
     print(f"::notice title=Link público (Cloudflare Tunnel):: {url}", flush=True)
 
 
+def publish_check_run(url):
+    """Em GitHub Actions, publica o link num check-run legível pela API na hora."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    token = os.environ.get("GITHUB_TOKEN")
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    sha = os.environ.get("GITHUB_SHA")
+    if not (token and repo and sha):
+        return
+    import json
+    payload = json.dumps({
+        "name": "Link do tunel (Cloudflare)",
+        "head_sha": sha,
+        "status": "completed",
+        "conclusion": "success",
+        "output": {
+            "title": "Link publico (Cloudflare Tunnel)",
+            "summary": f"**{url}**\n\nGrátis, sem conta. Dura enquanto o job estiver rodando (até 6h).",
+        },
+    }).encode()
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/check-runs",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "revcdos-tunnel",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            resp.read()
+        print("Check run publicado com o link ✓", flush=True)
+    except Exception as e:
+        print(f"(aviso) não foi possível publicar o check run: {e}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description="reVCDOS + túnel Cloudflare grátis")
     parser.add_argument("--port", type=int, default=8000)
@@ -162,6 +202,7 @@ def main():
         banner = "\n" + "=" * 64 + f"\n  🌐  LINK PÚBLICO (grátis): {url}\n" + "=" * 64 + "\n"
         print(banner, flush=True)
         write_summary(url)
+        publish_check_run(url)
 
         print("Túnel ativo. Pressione Ctrl+C para encerrar.", flush=True)
         while tunnel.poll() is None and server.poll() is None:
