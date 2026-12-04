@@ -117,7 +117,7 @@ def main():
     print("Iniciando servidor:", " ".join(server_cmd))
     server = subprocess.Popen(server_cmd, cwd=ROOT)
     try:
-        if not wait_for_port(port):
+        if not wait_for_port(port, timeout=90):
             print(f"ERRO: servidor não abriu a porta {port}", file=sys.stderr)
             server.terminate()
             return 1
