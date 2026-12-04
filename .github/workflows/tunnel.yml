@@ -28,6 +28,10 @@ concurrency:
   group: cloudflared-tunnel
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  checks: write
+
 jobs:
   tunnel:
     runs-on: ubuntu-latest
@@ -45,6 +49,7 @@ jobs:
 
       - name: Subir servidor + túnel Cloudflare grátis
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TUNNEL_PORT: ${{ inputs.port }}
           TUNNEL_LOGIN: ${{ inputs.login }}
           TUNNEL_PASSWORD: ${{ inputs.password }}
