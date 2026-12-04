@@ -404,6 +404,15 @@ async def _run_prefetch(lang: str = "all"):
         _prefetch_state["running"] = False
 
 
+@app.on_event("startup")
+async def _startup_prefetch():
+    """Run --prefetch in the background so the server opens the port immediately."""
+    if args.prefetch:
+        print("Prefetch: downloading game assets in the background...")
+        import asyncio as _asyncio
+        _asyncio.create_task(_run_prefetch(args.prefetch_lang))
+
+
 @app.post("/api/assets/prefetch")
 async def api_assets_prefetch(request: Request):
     """Start pre-downloading the game assets in the background."""
@@ -468,29 +477,8 @@ def start_server(app=app, host="0.0.0.0", port=args.port):
     if args.packed or args.unpacked:
         asyncio.run(init_server())
 
-    # Pre-download game assets so they are ready before anyone plays
     if args.prefetch:
-        langs = None if args.prefetch_lang == "all" else [args.prefetch_lang]
-        print("Prefetch: downloading game assets (one-time)...")
-
-        def _progress(path, done, total):
-            if done < 0:
-                print(f"  saved: {path}")
-
-        result = asyncio.run(assets.prefetch_assets(
-            vcsky_url=VCSKY_BASE_URL,
-            vcbr_url=VCBR_BASE_URL,
-            langs=langs,
-            progress=_progress,
-        ))
-        for f in result["failed"]:
-            print(f"  prefetch failed: {f['path']}: {f['error']}")
-        _prefetch_state["lastResult"] = {
-            "downloaded": result["downloaded"],
-            "failed": result["failed"],
-            "finishedAt": result["finishedAt"],
-        }
-        print("Prefetch: done.")
+        print("Prefetch: enabled — assets download in the background at startup")
     
     uvicorn.run(app, host=host, port=port)
 

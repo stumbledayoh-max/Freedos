@@ -33,6 +33,24 @@ python prefetch.py          # (opcional) baixa os arquivos do jogo agora
 python server.py            # abre em http://localhost:8000
 ```
 
+### 🌐 Link público GRÁTIS (túnel Cloudflare)
+
+Sem conta, sem cartão — um link `https://xxxx.trycloudflare.com` para jogar de qualquer lugar:
+
+```bash
+python tunnel.py            # sobe o servidor + túnel grátis e mostra o link
+```
+
+Ou use o **GitHub Actions** (sem instalar nada): na aba **Actions** do repositório,
+escolha **"🌐 Tunnel grátis (Cloudflare)"** e clique em **Run workflow**. O link público
+aparece no resumo do job e na página do workflow (dura até 6h; basta rodar de novo para
+gerar um novo link). Opções no workflow: porta, senha (HTTP Basic) e pré-download dos
+arquivos do jogo.
+
+```bash
+python tunnel.py --port 3000 --login admin --password secret   # com proteção
+```
+
 > Os arquivos do jogo (data/wasm `.br`) são baixados automaticamente do CDN na primeira execução e ficam em `vcbr/` e `vcsky/` (ignorados pelo git). Não é preciso ter o jogo original instalado. O modo `request_original_game=1` continua disponível caso queira exigir a confirmação de posse do jogo.
 
 ---
@@ -64,6 +82,8 @@ python server.py            # abre em http://localhost:8000
    * **Manual Installation** — for development and customization.
 
 ## Setup & Running
+
+> **Free public link:** run `python tunnel.py` to get a public `*.trycloudflare.com` URL (free Cloudflare quick tunnel, no account), or use the **"🌐 Tunnel grátis (Cloudflare)"** GitHub Action from the Actions tab.
 
 ### Option 1: Using Docker (Recommended)
 The easiest way to get started is using Docker Compose:
