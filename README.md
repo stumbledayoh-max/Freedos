@@ -15,22 +15,28 @@ Web-based port of GTA: Vice City running in browser via WebAssembly.
 
 Este fork foi ajustado para funcionar **sem precisar colocar os arquivos do jogo original**:
 
-- **Arquivos já baixados automaticamente** — o servidor baixa os assets (bundles `.br`, etc.) uma única vez para as pastas `vcbr/` e `vcsky/` e depois serve tudo localmente. Nenhum arquivo do jogo original é necessário.
-  - `python prefetch.py` — baixa tudo agora (depois funciona até offline);
-  - `python server.py --prefetch` — baixa tudo ao iniciar o servidor;
-  - pelo launcher: botão **"Baixar agora"** (o navegador também guarda no Cache do próprio browser);
-  - há fallback automático para o CDN do DOS Zone caso o servidor não consiga baixar.
+- **Arquivos já baixados automaticamente** — na primeira execução o servidor baixa o pacote completo `revcdos.bin` (~1 GB: bundles `.br`, texturas, sons — tudo) e serve tudo dele. Nenhum arquivo do jogo original é necessário.
+  - `python prefetch.py` — baixa o pacote agora (com retomada se cair; depois funciona até offline);
+  - `python server.py` — se não houver nada baixado, baixa o pacote sozinho ao iniciar e mostra o progresso no console;
+  - pelo launcher: botão **"Baixar agora"** + status dos arquivos em tempo real;
+  - o pacote vem de `--assets_url` (padrão: `https://folder.morgen.qzz.io/revcdos.bin`, o espelho oficial do projeto). O antigo CDN do DOS Zone saiu do ar em 2026 (DMCA da Take-Two), por isso o projeto agora é "traga seus próprios arquivos" — aqui eles já vêm pré-baixados para você.
 - **Joystick visível na tela** — o stick de movimento (esquerda) e o de câmera (direita) agora têm base + bolinha visíveis, que seguem o dedo. Ajuste em *Configurações → Controles* ("Joystick na tela": Automático / Sempre visível / Desativado).
 - **Launcher melhorado** — tela inicial nova com capa, status dos arquivos do jogo e painel de configurações por abas (Jogo / Gráficos & Texturas / Controles / Saves). Idioma do launcher em **Português**, English ou Русский.
 - **Texturas / gráficos** — presets de qualidade das texturas (Baixa / Média / Alta / Ultra) + ajustes finos: distância de renderização, densidade de pedestres/carros, VSync, trails, motion blur, MSAA, alpha test PS2, lightmaps, brilho de estradas, rim light e filtro de cor (PC/PS2/Mobile).
 - **Saves** — saves locais ativados por padrão (IndexedDB + servidor local). Gerenciador no launcher: listar, **exportar/importar** (`vcsky.saves`) e apagar saves. Também funciona em hospedagem PHP (endpoints `/token/get` e `/saves/...` no `index.php`).
+- **Hub de jogos GTA** — o launcher mostra um painel com os outros jogos da série e o status real de cada um:
+  - **GTA Vice City** — jogável aqui (este launcher);
+  - **GTA III** — existe um port de navegador oficial do dos.zone (reGTA3), link direto no painel;
+  - **GTA San Andreas** — ainda não existe versão jogável de navegador (há projetos em desenvolvimento, nada pronto);
+  - **GTA V** — não existe e não é possível rodar o jogo original no navegador hoje (a única "versão web" viral foi removida em out/2026);
+  - **GTA Multiplayer** — link para o hub multiplayer do dos.zone.
 
 ### Como rodar (rápido)
 
 ```bash
 pip install -r requirements.txt
-python prefetch.py          # (opcional) baixa os arquivos do jogo agora
-python server.py            # abre em http://localhost:8000
+python prefetch.py          # (opcional) baixa o pacote do jogo agora (~1 GB)
+python server.py            # abre em http://localhost:8000 (baixa o pacote sozinho se faltar)
 ```
 
 ### 🌐 Link público GRÁTIS (túnel Cloudflare)
@@ -51,7 +57,7 @@ arquivos do jogo.
 python tunnel.py --port 3000 --login admin --password secret   # com proteção
 ```
 
-> Os arquivos do jogo (data/wasm `.br`) são baixados automaticamente do CDN na primeira execução e ficam em `vcbr/` e `vcsky/` (ignorados pelo git). Não é preciso ter o jogo original instalado. O modo `request_original_game=1` continua disponível caso queira exigir a confirmação de posse do jogo.
+> Os arquivos do jogo são baixados automaticamente como o pacote `revcdos.bin` na primeira execução (ignorado pelo git). Não é preciso ter o jogo original instalado. O modo `request_original_game=1` continua disponível caso queira exigir a confirmação de posse do jogo.
 
 ---
 
