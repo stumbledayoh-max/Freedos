@@ -82,9 +82,13 @@ def ensure_cloudflared():
     return dest
 
 
-def wait_for_port(port, timeout=30):
+def wait_for_port(port, timeout=600, proc=None):
+    """Espera o servidor abrir a porta (600s: o 1o start pode baixar ~1 GB
+    de assets). Se ``proc`` (Popen do servidor) for dado, falha rapido se ele morrer."""
     deadline = time.time() + timeout
     while time.time() < deadline:
+        if proc is not None and proc.poll() is not None:
+            return False
         try:
             with socket.create_connection(("127.0.0.1", port), timeout=1):
                 return True
@@ -180,8 +184,16 @@ def _probe(name, target):
     try:
         req = urllib.request.Request(target, headers={"User-Agent": "revcdos-health"})
         with urllib.request.urlopen(req, timeout=25) as resp:
-            body = resp.read(400).decode("utf-8", "replace")
-            return f"{name}: HTTP {resp.status} OK ({len(body)}+ bytes)"
+            body = resp.read(1600).decode("utf-8", "replace")
+            detail = ""
+            if target.endswith("/api/assets"):
+                try:
+                    import json
+                    info = json.loads(body)
+                    detail = f" — prontos: {'sim' if info.get('ready') else str(info.get('readyFiles'))+'/'+str(info.get('totalFiles'))} | modo: {info.get('mode', '?')} | prefetch: {'ativo' if info.get('prefetching') else 'nao'}"
+                except Exception:
+                    pass
+            return f"{name}: HTTP {resp.status} OK{detail}"
     except urllib.error.HTTPError as e:
         try:
             body = e.read(400).decode("utf-8", "replace")
@@ -222,7 +234,7 @@ def main():
     print("Iniciando servidor:", " ".join(server_cmd))
     server = subprocess.Popen(server_cmd, cwd=ROOT)
     try:
-        if not wait_for_port(port, timeout=90):
+        if not wait_for_port(port, timeout=600, proc=server):
             print(f"ERRO: servidor não abriu a porta {port}", file=sys.stderr)
             server.terminate()
             return 1

@@ -34,6 +34,9 @@ parser.add_argument("--no_vcsky_cache", action="store_true", help="disable local
 parser.add_argument("--no_vcbr_cache", action="store_true", help="disable local caching of vcbr files")
 parser.add_argument("--prefetch", action="store_true", help="pre-download all game assets at startup so no manual downloads are needed")
 parser.add_argument("--prefetch_lang", type=str, default="all", choices=["en", "ru", "all"], help="language bundle(s) to pre-download with --prefetch")
+parser.add_argument("--assets_url", type=str, default="https://folder.morgen.qzz.io/revcdos.bin",
+                    help="packed archive URL used automatically when no local game assets are found (the old DOS Zone CDN is dead)")
+parser.add_argument("--no_auto_assets", action="store_true", help="disable the automatic packed-archive fallback")
 parser.add_argument("--packed", type=str, nargs='?', const='revcdos.bin', default=None,
                     help="Serve vcsky/ and vcbr/ from packed archive. Can be a local file path or URL. "
                          "If URL, downloads to local file if not present. If no value specified, uses 'revcdos.bin'. "
@@ -396,6 +399,18 @@ async def api_assets_status():
     status["cacheEnabled"] = VCSKY_CACHE_ENABLED or VCBR_CACHE_ENABLED
     status["prefetching"] = _prefetch_state["running"]
     status["lastPrefetch"] = _prefetch_state["lastResult"]
+    packed_ready = bool(args.packed) and packed_is_initialized()
+    status["packedReady"] = packed_ready
+    status["packedSource"] = args.packed or None
+    if packed_ready:
+        status["mode"] = "packed"
+    elif args.unpacked:
+        status["mode"] = "unpacked"
+    elif args.vcsky_local or args.vcbr_local:
+        status["mode"] = "local"
+    else:
+        status["mode"] = "proxy"
+    status["ready"] = bool(status["allReady"] or packed_ready or args.unpacked or args.vcsky_local or args.vcbr_local)
     return status
 
 
@@ -420,7 +435,7 @@ async def _run_prefetch(lang: str = "all"):
 @app.on_event("startup")
 async def _startup_prefetch():
     """Run --prefetch in the background so the server opens the port immediately."""
-    if args.prefetch:
+    if args.prefetch and not (args.packed or args.unpacked or args.vcsky_local or args.vcbr_local):
         print("Prefetch: downloading game assets in the background...")
         import asyncio as _asyncio
         _asyncio.create_task(_run_prefetch(args.prefetch_lang))
@@ -483,9 +498,30 @@ async def init_server():
             print(f"Warning: Failed to initialize packed archive from: {args.packed}")
 
 
+def _has_any_local_assets() -> bool:
+    for d in ("vcsky", "vcbr"):
+        if os.path.isdir(d):
+            for _root, _dirs, files in os.walk(d):
+                if files:
+                    return True
+    return False
+
+
 def start_server(app=app, host="0.0.0.0", port=args.port):
     import uvicorn
     
+    # Auto assets: when nothing is configured and there are no local game files,
+    # serve everything from the packed archive — downloaded automatically on the
+    # first start (the old DOS Zone CDN is dead; see --assets_url).
+    if not (args.packed or args.unpacked or args.vcsky_local or args.vcbr_local or args.no_auto_assets):
+        if os.path.isfile("revcdos.bin"):
+            args.packed = "revcdos.bin"
+            print("Auto assets: usando o pacote local revcdos.bin")
+        elif not _has_any_local_assets():
+            args.packed = args.assets_url
+            print(f"Auto assets: baixando o pacote de {args.assets_url}")
+            print("Auto assets: (primeira execução pode levar alguns minutos)")
+
     # Initialize server components
     if args.packed or args.unpacked:
         asyncio.run(init_server())

@@ -94,6 +94,12 @@
             cleared: "Saves apagados.",
             assetsChecking: "Verificando arquivos do jogo…", assetsReady: "Arquivos do jogo prontos (baixados)",
             assetsMissing: "Arquivos do jogo serão baixados automaticamente", assetsDownloading: "Baixando arquivos do jogo…",
+            gamesTitle: "Jogos GTA", badgeHere: "Jogável aqui", badgeDev: "Em dev", badgeUnavailable: "Indisponível",
+            gameNoteVc: "GTA Vice City completo e jogável direto no navegador, neste launcher.",
+            gameNoteIii: "O reGTA3 é o port do GTA III para navegador da equipe do dos.zone — abre em outra aba e usa os seus próprios arquivos do jogo.",
+            gameNoteSa: "Ainda não existe uma versão jogável do San Andreas para navegador — há projetos em desenvolvimento, mas nenhum pronto.",
+            gameNoteV: "GTA V nunca teve uma versão real de navegador: não existe port, e a única versão web viral foi removida em outubro de 2026. Rodar o jogo original no navegador é tecnicamente impossível hoje.",
+            gameNoteMp: "Hub de jogos multiplayer do dos.zone (inclui GTA multiplayer) — abre em outra aba.",
             assetsError: "Sem resposta do servidor de arquivos", assetsButton: "Baixar agora",
             assetsDone: "Download concluído!", assetsFail: "Download falhou — tente novamente.",
             play: "Jogar", settings: "Configurações",
@@ -124,6 +130,12 @@
             cleared: "Saves deleted.",
             assetsChecking: "Checking game files…", assetsReady: "Game files ready (downloaded)",
             assetsMissing: "Game files will be downloaded automatically", assetsDownloading: "Downloading game files…",
+            gamesTitle: "GTA Games", badgeHere: "Playable here", badgeDev: "In dev", badgeUnavailable: "Unavailable",
+            gameNoteVc: "Full GTA Vice City, playable right in the browser in this launcher.",
+            gameNoteIii: "reGTA3 is the dos.zone team's GTA III browser port — opens in a new tab and uses your own game files.",
+            gameNoteSa: "There is no playable San Andreas browser version yet — projects exist, but none are done.",
+            gameNoteV: "GTA V never had a real browser version: no port exists, and the one viral web version was removed in October 2026. Running the original game in a browser is technically impossible today.",
+            gameNoteMp: "The dos.zone multiplayer games hub (includes GTA multiplayer) — opens in a new tab.",
             assetsError: "No answer from the file server", assetsButton: "Download now",
             assetsDone: "Download complete!", assetsFail: "Download failed — try again.",
             play: "Play", settings: "Settings",
@@ -154,6 +166,12 @@
             cleared: "Сейвы удалены.",
             assetsChecking: "Проверка файлов игры…", assetsReady: "Файлы игры готовы (загружены)",
             assetsMissing: "Файлы игры будут загружены автоматически", assetsDownloading: "Загрузка файлов игры…",
+            gamesTitle: "Игры GTA", badgeHere: "Играется здесь", badgeDev: "В разработке", badgeUnavailable: "Недоступно",
+            gameNoteVc: "Полный GTA Vice City играется прямо в браузере, в этом лаунчере.",
+            gameNoteIii: "reGTA3 — браузерный порт GTA III от команды dos.zone — открывается в новой вкладке и использует ваши файлы игры.",
+            gameNoteSa: "Играбельной браузерной версии San Andreas пока нет — проекты есть, но ни один не готов.",
+            gameNoteV: "У GTA V никогда не было настоящей браузерной версии: порта не существует, а единственная вирусная веб-версия была удалена в октябре 2026. Запустить оригинальную игру в браузере сегодня технически невозможно.",
+            gameNoteMp: "Мультиплеерный хаб dos.zone (включая GTA multiplayer) — открывается в новой вкладке.",
             assetsError: "Сервер файлов не отвечает", assetsButton: "Скачать сейчас",
             assetsDone: "Загрузка завершена!", assetsFail: "Ошибка загрузки — попробуйте ещё раз.",
             play: "Играть", settings: "Настройки",
@@ -226,9 +244,9 @@
                 if (info.prefetching) {
                     if (dot) dot.className = "asset-dot busy";
                     text.textContent = L("assetsDownloading");
-                } else if (info.allReady) {
+                } else if (info.ready) {
                     if (dot) dot.className = "asset-dot ok";
-                    text.textContent = L("assetsReady") + " · " + humanBytes(info.totalBytes);
+                    text.textContent = L("assetsReady") + (info.packedReady ? " · revcdos.bin" : " · " + humanBytes(info.totalBytes));
                 } else {
                     if (dot) dot.className = "asset-dot warn";
                     text.textContent = L("assetsMissing") + " · " + info.readyFiles + "/" + info.totalFiles;
@@ -604,6 +622,20 @@
     // ---------------------------------------------------------------- UI wiring
     function el(id) { return document.getElementById(id); }
 
+    function initGamesHub() {
+        const note = el("game-chip-note");
+        const noteKeys = { vc: "gameNoteVc", iii: "gameNoteIii", sa: "gameNoteSa", v: "gameNoteV", mp: "gameNoteMp" };
+        window.__vcGameNote = noteKeys.vc;
+        const setNote = (game) => {
+            window.__vcGameNote = noteKeys[game] || noteKeys.vc;
+            if (note) note.textContent = L(window.__vcGameNote);
+        };
+        setNote("vc");
+        document.querySelectorAll(".game-chip").forEach((chip) => {
+            chip.addEventListener("click", () => setNote(chip.getAttribute("data-game")));
+        });
+    }
+
     function renderTexts() {
         const map = {
             "tab-game-label": "tabGame", "tab-graphics-label": "tabGraphics",
@@ -626,6 +658,8 @@
             "saves-export-label": "exportSaves", "saves-import-label": "importSaves",
             "saves-clear-label": "clearSaves", "saves-refresh-label": "refreshSaves",
             "cloud-saves-link": "cloudSaves", "asset-prefetch-btn": "assetsButton",
+            "games-hub-title": "gamesTitle", "game-badge-vc": "badgeHere",
+            "game-badge-sa": "badgeDev", "game-badge-v": "badgeUnavailable",
         };
         for (const [id, key] of Object.entries(map)) {
             const node = el(id);
@@ -644,6 +678,8 @@
             jm.options[1].text = L("joystickAlways");
             jm.options[2].text = L("joystickNever");
         }
+        const gn = el("game-chip-note");
+        if (gn && window.__vcGameNote) gn.textContent = L(window.__vcGameNote);
     }
 
     function syncInputs() {
@@ -774,6 +810,7 @@
         // Wire dynamic values that game.js exposes as globals.
         if (typeof window.autoFullScreen === "boolean") window.autoFullScreen = settings.fullscreen;
         renderTexts();
+        initGamesHub();
         syncInputs();
         bindInputs();
         setupJoystickVisuals();
