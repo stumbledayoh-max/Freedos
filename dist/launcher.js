@@ -94,12 +94,12 @@
             cleared: "Saves apagados.",
             assetsChecking: "Verificando arquivos do jogo…", assetsReady: "Arquivos do jogo prontos (baixados)",
             assetsMissing: "Arquivos do jogo serão baixados automaticamente", assetsDownloading: "Baixando arquivos do jogo…",
-            gamesTitle: "Jogos GTA", badgeHere: "Jogável aqui", badgeDev: "Em dev", badgeUnavailable: "Indisponível",
-            gameNoteVc: "GTA Vice City completo e jogável direto no navegador, neste launcher.",
-            gameNoteIii: "O reGTA3 é o port do GTA III para navegador da equipe do dos.zone — abre em outra aba e usa os seus próprios arquivos do jogo.",
-            gameNoteSa: "Ainda não existe uma versão jogável do San Andreas para navegador — há projetos em desenvolvimento, mas nenhum pronto.",
-            gameNoteV: "GTA V nunca teve uma versão real de navegador: não existe port, e a única versão web viral foi removida em outubro de 2026. Rodar o jogo original no navegador é tecnicamente impossível hoje.",
-            gameNoteMp: "Hub de jogos multiplayer do dos.zone (inclui GTA multiplayer) — abre em outra aba.",
+            gamesTitle: "Jogos GTA · ports WASM", badgeHere: "Jogável aqui", badgeWasmPlay: "Jogável (WASM)", badgeExperimental: "Experimental",
+            gameNoteVc: "GTA Vice City completo e jogável direto no navegador, neste launcher — port WASM do reVC.",
+            gameNoteIii: "GTA III roda no navegador pelo port WASM do re3: jogue no <a href=\"https://dos.zone/regta3dos\" target=\"_blank\" rel=\"noopener\">reGTA3 do dos.zone</a> (com os seus próprios arquivos do jogo) ou veja o código no <a href=\"https://github.com/Antriksh1984/GTA3-WASM\" target=\"_blank\" rel=\"noopener\">GTA3-WASM</a>.",
+            gameNoteSa: "GTA San Andreas no navegador é real agora: o <a href=\"https://teozeng.dev/web-gta/\" target=\"_blank\" rel=\"noopener\">port do Sir-Teo</a> roda sem baixar nada (three.js + física em WASM); <a href=\"https://rgc.zone/decomplist/\" target=\"_blank\" rel=\"noopener\">dos.zone/RGC.Zone</a> também lançou a versão da equipe (4 GB em cache ou streaming de 40 MB, com saves, mods e controles de toque).",
+            gameNoteV: "GTA V no navegador via WebAssembly + WebGPU: o <a href=\"https://github.com/SebasKitten/Grand-V\" target=\"_blank\" rel=\"noopener\">Grand-V</a> roda em Chrome/Edge com WebGPU e os seus próprios arquivos do jogo — ainda experimental (renderização/áudio em evolução), mas já tem história, saves e multiplayer experimental.",
+            gameNoteMp: "O multiplayer de GTA está nos ports WASM: o <a href=\"https://github.com/SebasKitten/Grand-V\" target=\"_blank\" rel=\"noopener\">Grand-V</a> (GTA V) tem multiplayer experimental, e o <a href=\"https://dos.zone/mp/\" target=\"_blank\" rel=\"noopener\">hub multiplayer do dos.zone</a> reúne jogos online.",
             assetsError: "Sem resposta do servidor de arquivos", assetsButton: "Baixar agora",
             assetsDone: "Download concluído!", assetsFail: "Download falhou — tente novamente.",
             play: "Jogar", settings: "Configurações",
@@ -130,12 +130,12 @@
             cleared: "Saves deleted.",
             assetsChecking: "Checking game files…", assetsReady: "Game files ready (downloaded)",
             assetsMissing: "Game files will be downloaded automatically", assetsDownloading: "Downloading game files…",
-            gamesTitle: "GTA Games", badgeHere: "Playable here", badgeDev: "In dev", badgeUnavailable: "Unavailable",
-            gameNoteVc: "Full GTA Vice City, playable right in the browser in this launcher.",
-            gameNoteIii: "reGTA3 is the dos.zone team's GTA III browser port — opens in a new tab and uses your own game files.",
-            gameNoteSa: "There is no playable San Andreas browser version yet — projects exist, but none are done.",
-            gameNoteV: "GTA V never had a real browser version: no port exists, and the one viral web version was removed in October 2026. Running the original game in a browser is technically impossible today.",
-            gameNoteMp: "The dos.zone multiplayer games hub (includes GTA multiplayer) — opens in a new tab.",
+            gamesTitle: "GTA Games · WASM ports", badgeHere: "Playable here", badgeWasmPlay: "Playable (WASM)", badgeExperimental: "Experimental",
+            gameNoteVc: "Full GTA Vice City, playable right in the browser in this launcher — the reVC WASM port.",
+            gameNoteIii: "GTA III runs in the browser via the re3 WASM port: play <a href=\"https://dos.zone/regta3dos\" target=\"_blank\" rel=\"noopener\">reGTA3 on dos.zone</a> (with your own game files) or browse the code at <a href=\"https://github.com/Antriksh1984/GTA3-WASM\" target=\"_blank\" rel=\"noopener\">GTA3-WASM</a>.",
+            gameNoteSa: "GTA San Andreas in the browser is real now: the <a href=\"https://teozeng.dev/web-gta/\" target=\"_blank\" rel=\"noopener\">Sir-Teo port</a> runs with nothing to download (three.js + WASM physics); <a href=\"https://rgc.zone/decomplist/\" target=\"_blank\" rel=\"noopener\">dos.zone/RGC.Zone</a> also shipped the team's version (4 GB cached or 40 MB streaming, with saves, mods and touch controls).",
+            gameNoteV: "GTA V in the browser via WebAssembly + WebGPU: <a href=\"https://github.com/SebasKitten/Grand-V\" target=\"_blank\" rel=\"noopener\">Grand-V</a> runs in Chrome/Edge with WebGPU and your own game files — still experimental (rendering/audio in progress), but already has story, saves and experimental multiplayer.",
+            gameNoteMp: "GTA multiplayer lives in the WASM ports: <a href=\"https://github.com/SebasKitten/Grand-V\" target=\"_blank\" rel=\"noopener\">Grand-V</a> (GTA V) has experimental multiplayer, and the <a href=\"https://dos.zone/mp/\" target=\"_blank\" rel=\"noopener\">dos.zone multiplayer hub</a> gathers online games.",
             assetsError: "No answer from the file server", assetsButton: "Download now",
             assetsDone: "Download complete!", assetsFail: "Download failed — try again.",
             play: "Play", settings: "Settings",
@@ -166,12 +166,12 @@
             cleared: "Сейвы удалены.",
             assetsChecking: "Проверка файлов игры…", assetsReady: "Файлы игры готовы (загружены)",
             assetsMissing: "Файлы игры будут загружены автоматически", assetsDownloading: "Загрузка файлов игры…",
-            gamesTitle: "Игры GTA", badgeHere: "Играется здесь", badgeDev: "В разработке", badgeUnavailable: "Недоступно",
-            gameNoteVc: "Полный GTA Vice City играется прямо в браузере, в этом лаунчере.",
-            gameNoteIii: "reGTA3 — браузерный порт GTA III от команды dos.zone — открывается в новой вкладке и использует ваши файлы игры.",
-            gameNoteSa: "Играбельной браузерной версии San Andreas пока нет — проекты есть, но ни один не готов.",
-            gameNoteV: "У GTA V никогда не было настоящей браузерной версии: порта не существует, а единственная вирусная веб-версия была удалена в октябре 2026. Запустить оригинальную игру в браузере сегодня технически невозможно.",
-            gameNoteMp: "Мультиплеерный хаб dos.zone (включая GTA multiplayer) — открывается в новой вкладке.",
+            gamesTitle: "Игры GTA · WASM-порты", badgeHere: "Играется здесь", badgeWasmPlay: "Играбельно (WASM)", badgeExperimental: "Экспериментально",
+            gameNoteVc: "Полный GTA Vice City играется прямо в браузере, в этом лаунчере — WASM-порт reVC.",
+            gameNoteIii: "GTA III работает в браузере через WASM-порт re3: играйте в <a href=\"https://dos.zone/regta3dos\" target=\"_blank\" rel=\"noopener\">reGTA3 на dos.zone</a> (со своими файлами игры) или смотрите код <a href=\"https://github.com/Antriksh1984/GTA3-WASM\" target=\"_blank\" rel=\"noopener\">GTA3-WASM</a>.",
+            gameNoteSa: "GTA San Andreas в браузере стал реальностью: <a href=\"https://teozeng.dev/web-gta/\" target=\"_blank\" rel=\"noopener\">порт Sir-Teo</a> работает без загрузок (three.js + физика на WASM); на <a href=\"https://rgc.zone/decomplist/\" target=\"_blank\" rel=\"noopener\">dos.zone/RGC.Zone</a> также вышла версия команды (4 ГБ в кэш или стриминг 40 МБ, с сейвами, модами и тач-управлением).",
+            gameNoteV: "GTA V в браузере через WebAssembly + WebGPU: <a href=\"https://github.com/SebasKitten/Grand-V\" target=\"_blank\" rel=\"noopener\">Grand-V</a> работает в Chrome/Edge с WebGPU и вашими файлами игры — пока экспериментальный (графика/звук развиваются), но уже с сюжетом, сейвами и экспериментальным мультиплеером.",
+            gameNoteMp: "Мультиплеер GTA живёт в WASM-портах: у <a href=\"https://github.com/SebasKitten/Grand-V\" target=\"_blank\" rel=\"noopener\">Grand-V</a> (GTA V) есть экспериментальный мультиплеер, а <a href=\"https://dos.zone/mp/\" target=\"_blank\" rel=\"noopener\">мультхаб dos.zone</a> собирает онлайн-игры.",
             assetsError: "Сервер файлов не отвечает", assetsButton: "Скачать сейчас",
             assetsDone: "Загрузка завершена!", assetsFail: "Ошибка загрузки — попробуйте ещё раз.",
             play: "Играть", settings: "Настройки",
@@ -628,7 +628,7 @@
         window.__vcGameNote = noteKeys.vc;
         const setNote = (game) => {
             window.__vcGameNote = noteKeys[game] || noteKeys.vc;
-            if (note) note.textContent = L(window.__vcGameNote);
+            if (note) note.innerHTML = L(window.__vcGameNote);
         };
         setNote("vc");
         document.querySelectorAll(".game-chip").forEach((chip) => {
@@ -659,7 +659,8 @@
             "saves-clear-label": "clearSaves", "saves-refresh-label": "refreshSaves",
             "cloud-saves-link": "cloudSaves", "asset-prefetch-btn": "assetsButton",
             "games-hub-title": "gamesTitle", "game-badge-vc": "badgeHere",
-            "game-badge-sa": "badgeDev", "game-badge-v": "badgeUnavailable",
+            "game-badge-iii": "badgeWasmPlay", "game-badge-sa": "badgeWasmPlay",
+            "game-badge-v": "badgeExperimental",
         };
         for (const [id, key] of Object.entries(map)) {
             const node = el(id);
@@ -679,7 +680,7 @@
             jm.options[2].text = L("joystickNever");
         }
         const gn = el("game-chip-note");
-        if (gn && window.__vcGameNote) gn.textContent = L(window.__vcGameNote);
+        if (gn && window.__vcGameNote) gn.innerHTML = L(window.__vcGameNote);
     }
 
     function syncInputs() {

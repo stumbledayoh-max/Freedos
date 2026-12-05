@@ -610,12 +610,14 @@
             letter-spacing: 0.04em; white-space: nowrap;
         }
         .badge-ok { background: rgba(61, 220, 132, 0.2); color: #3ddc84; }
+        .badge-wasm { background: rgba(167, 139, 250, 0.22); color: #c4b5fd; }
         .badge-ext { background: rgba(36, 158, 245, 0.2); color: #7cc4ff; }
         .badge-dev { background: rgba(255, 209, 102, 0.18); color: #ffd166; }
         .badge-no { background: rgba(255, 255, 255, 0.08); color: #9a8fb8; }
         .game-chip-note {
             margin: 0.6em 0 0; font-size: 0.8em; color: #b9a7e8; text-align: center; min-height: 1.2em; line-height: 1.45;
         }
+        .game-chip-note a { color: #ff9dbf; font-weight: 600; text-decoration: underline; }
 
         .launcher-card .button-container { display: block; }
         .launcher-card .click-to-play { margin: 1em auto 1.2em auto; }
@@ -742,16 +744,16 @@
                     </button>
                     <a class="game-chip" data-game="iii" href="https://dos.zone/regta3dos" target="_blank" rel="noopener">
                         <span class="game-chip-name">GTA III</span>
-                        <span class="game-chip-badge badge-ext">dos.zone</span>
+                        <span class="game-chip-badge badge-wasm" id="game-badge-iii">Jogável (WASM)</span>
                     </a>
-                    <button type="button" class="game-chip" data-game="sa">
+                    <a class="game-chip" data-game="sa" href="https://teozeng.dev/web-gta/" target="_blank" rel="noopener">
                         <span class="game-chip-name">GTA San Andreas</span>
-                        <span class="game-chip-badge badge-dev" id="game-badge-sa">Em dev</span>
-                    </button>
-                    <button type="button" class="game-chip" data-game="v">
+                        <span class="game-chip-badge badge-wasm" id="game-badge-sa">Jogável (WASM)</span>
+                    </a>
+                    <a class="game-chip" data-game="v" href="https://github.com/SebasKitten/Grand-V" target="_blank" rel="noopener">
                         <span class="game-chip-name">GTA V</span>
-                        <span class="game-chip-badge badge-no">Indisponível</span>
-                    </button>
+                        <span class="game-chip-badge badge-dev" id="game-badge-v">Experimental</span>
+                    </a>
                     <a class="game-chip" data-game="mp" href="https://dos.zone/mp/" target="_blank" rel="noopener">
                         <span class="game-chip-name">GTA Multiplayer</span>
                         <span class="game-chip-badge badge-ext">dos.zone</span>

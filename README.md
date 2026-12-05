@@ -24,12 +24,12 @@ Este fork foi ajustado para funcionar **sem precisar colocar os arquivos do jogo
 - **Launcher melhorado** — tela inicial nova com capa, status dos arquivos do jogo e painel de configurações por abas (Jogo / Gráficos & Texturas / Controles / Saves). Idioma do launcher em **Português**, English ou Русский.
 - **Texturas / gráficos** — presets de qualidade das texturas (Baixa / Média / Alta / Ultra) + ajustes finos: distância de renderização, densidade de pedestres/carros, VSync, trails, motion blur, MSAA, alpha test PS2, lightmaps, brilho de estradas, rim light e filtro de cor (PC/PS2/Mobile).
 - **Saves** — saves locais ativados por padrão (IndexedDB + servidor local). Gerenciador no launcher: listar, **exportar/importar** (`vcsky.saves`) e apagar saves. Também funciona em hospedagem PHP (endpoints `/token/get` e `/saves/...` no `index.php`).
-- **Hub de jogos GTA** — o launcher mostra um painel com os outros jogos da série e o status real de cada um:
-  - **GTA Vice City** — jogável aqui (este launcher);
-  - **GTA III** — existe um port de navegador oficial do dos.zone (reGTA3), link direto no painel;
-  - **GTA San Andreas** — ainda não existe versão jogável de navegador (há projetos em desenvolvimento, nada pronto);
-  - **GTA V** — não existe e não é possível rodar o jogo original no navegador hoje (a única "versão web" viral foi removida em out/2026);
-  - **GTA Multiplayer** — link para o hub multiplayer do dos.zone.
+- **Hub de jogos GTA (ports WASM)** — o launcher mostra um painel com os outros jogos da série e os ports WebAssembly reais de cada um:
+  - **GTA Vice City** — jogável aqui (este launcher, port WASM do reVC);
+  - **GTA III** — port WASM do re3: link para o [reGTA3 do dos.zone](https://dos.zone/regta3dos) (com os seus próprios arquivos) e para o código do [GTA3-WASM](https://github.com/Antriksh1984/GTA3-WASM);
+  - **GTA San Andreas** — jogável no navegador agora: [port do Sir-Teo](https://teozeng.dev/web-gta/) (three.js + física WASM, sem downloads) e a versão da equipe dos.zone/RGC.Zone (4 GB em cache ou streaming de 40 MB);
+  - **GTA V** — port WASM + WebGPU [Grand-V](https://github.com/SebasKitten/Grand-V) (experimental, Chrome/Edge, com os seus próprios arquivos do jogo);
+  - **GTA Multiplayer** — multiplayer experimental do Grand-V + [hub multiplayer do dos.zone](https://dos.zone/mp/).
 
 ### Como rodar (rápido)
 
